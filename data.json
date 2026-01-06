@@ -1,0 +1,7 @@
+{
+  "users": [],
+  "listings": [],
+  "escrows": [],
+  "messages": [],
+  "settings": { "commissionPercent": 8, "minFeeUGX": 3000 }
+}

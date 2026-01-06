@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product — 2Ket</title>
+<style>body{font-family:system-ui;padding:12px;margin:0}.btn{background:#0ea5a4;color:#fff;padding:8px 10px;border-radius:8px;display:inline-block;text-decoration:none}.images img{max-width:100%;border-radius:6px}</style></head><body>
+<a href="/public/index.html">← Home</a>
+<div id="app"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const id = q.get('id');
+  async function load(){
+    const r = await fetch('/api/listings/' + id);
+    if (!r.ok) { document.getElementById('app').innerText='Not found'; return }
+    const j = await r.json();
+    const it = j.item; const seller = j.seller;
+    document.getElementById('app').innerHTML = `<h1>${it.title}</h1><div class="images">${(it.images||[]).map(x=>`<img src="${x}"/>`).join('')}</div><p><strong>UGX ${it.price}</strong></p><p>${it.description||''}</p><p>Condition: ${it.condition||'Used'}</p><p>Seller: ${seller.name} ${seller.verifiedLevel? '· Verified':''}</p><p><a class="btn" id="buy">Buy with 2Ket Secure Pay</a> <a class="btn" id="chat" style="background:#2563eb">Chat</a></p><p><a href="/public/report.html?id=${it.id}">Report listing</a></p>`;
+    document.getElementById('buy').addEventListener('click', async ()=>{
+      const body = { listingId: it.id, deliveryOption: 'meetup' };
+      const token = localStorage.getItem('token');
+      if (!token) return alert('Sign up to buy');
+      const rr = await fetch('/api/escrow/start', { method:'POST', headers:{'content-type':'application/json','authorization':'Bearer '+token}, body: JSON.stringify(body)});
+      const jj = await rr.json();
+      alert('Escrow started: ' + (jj.escrow ? jj.escrow.id : (jj.error||'')));
+    });
+    document.getElementById('chat').addEventListener('click', ()=>{
+      alert('Open in-app chat (mobile) — sign up required in full app');
+    });
+  }
+  load();
+</script>
+</body></html>
